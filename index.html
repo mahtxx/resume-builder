@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#07070f;--surface:#0f0f1c;--surface2:#181828;--border:rgba(255,255,255,0.07);--text:#e4e4f0;--muted:#64648a;--accent:#22c55e}
+    html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text)}
+    .app{display:flex;height:100vh;overflow:hidden}
+    .form-panel{width:380px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:1.25rem}
+    .form-panel::-webkit-scrollbar{width:4px}
+    .form-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
+    .logo{font-size:.95rem;font-weight:800;background:linear-gradient(135deg,#fff,#86efac);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1.25rem;text-align:center}
+    .sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;margin-top:1rem}
+    .sec-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--muted)}
+    .add-btn{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);border-radius:6px;color:#86efac;font-family:'Inter',sans-serif;font-size:.68rem;font-weight:600;cursor:pointer;padding:3px 8px;transition:all .15s}
+    .add-btn:hover{background:rgba(34,197,94,.2)}
+    label{font-size:.72rem;color:var(--muted);font-weight:500;display:block;margin-bottom:3px}
+    input,textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s;margin-bottom:7px}
+    input:focus,textarea:focus{border-color:rgba(34,197,94,.4)}
+    textarea{resize:vertical;min-height:70px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .block-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.75rem;margin-bottom:8px;position:relative}
+    .block-del{position:absolute;top:.5rem;right:.5rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;transition:color .15s}
+    .block-del:hover{color:#ef4444}
+    .template-tabs{display:flex;gap:6px;margin-bottom:1rem}
+    .tmpl-btn{flex:1;padding:6px 0;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;text-align:center;transition:all .15s}
+    .tmpl-btn.active{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:#86efac}
+    .print-btn{width:100%;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.75rem}
+    .print-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,197,94,.35)}
+    /* Preview */
+    .preview-panel{flex:1;background:#f1f5f9;overflow-y:auto;display:flex;justify-content:center;padding:2rem}
+    .resume{background:#fff;width:680px;max-width:100%;min-height:880px;padding:2.5rem;box-shadow:0 4px 40px rgba(0,0,0,.15);font-family:'Inter',sans-serif;font-size:13.5px;line-height:1.5;color:#1e293b;border-radius:4px}
+    /* Classic template */
+    .tmpl-classic .res-name{font-size:1.8rem;font-weight:800;color:#0f172a;margin-bottom:.25rem}
+    .tmpl-classic .res-title{font-size:.95rem;color:#0ea5e9;font-weight:600;margin-bottom:.4rem}
+    .tmpl-classic .res-contact{font-size:.78rem;color:#64748b;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-bottom:1.5rem}
+    .tmpl-classic .res-divider{height:2px;background:linear-gradient(90deg,#0ea5e9,transparent);margin-bottom:1rem}
+    .tmpl-classic .sec-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#0ea5e9;margin-bottom:.6rem;margin-top:1.25rem}
+    .tmpl-classic .res-summary{color:#475569;font-size:.88rem;line-height:1.65}
+    .tmpl-classic .exp-item,.tmpl-classic .edu-item{margin-bottom:.9rem}
+    .tmpl-classic .item-title{font-weight:700;color:#0f172a;font-size:.9rem}
+    .tmpl-classic .item-sub{color:#0ea5e9;font-size:.82rem;font-weight:600}
+    .tmpl-classic .item-meta{font-size:.75rem;color:#94a3b8;margin:.15rem 0}
+    .tmpl-classic .item-desc{font-size:.82rem;color:#475569;margin-top:.25rem;white-space:pre-wrap}
+    .tmpl-classic .skills-wrap{display:flex;flex-wrap:wrap;gap:6px}
+    .tmpl-classic .skill-tag{background:#f0f9ff;border:1px solid #bae6fd;border-radius:100px;padding:3px 10px;font-size:.75rem;font-weight:600;color:#0369a1}
+    /* Modern template */
+    .tmpl-modern .res-header{background:linear-gradient(135deg,#0f172a,#1e293b);padding:1.5rem 2rem;margin:-2.5rem -2.5rem 1.5rem;color:#fff}
+    .tmpl-modern .res-name{font-size:1.7rem;font-weight:800;color:#fff}
+    .tmpl-modern .res-title{font-size:.9rem;color:#38bdf8;font-weight:600;margin-top:.2rem}
+    .tmpl-modern .res-contact{font-size:.75rem;color:#94a3b8;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:.5rem}
+    .tmpl-modern .res-body{display:grid;grid-template-columns:1fr 2fr;gap:1.5rem}
+    .tmpl-modern .sec-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#0ea5e9;margin-bottom:.5rem;margin-top:1rem}
+    .tmpl-modern .res-summary{color:#475569;font-size:.85rem;line-height:1.65}
+    .tmpl-modern .exp-item{margin-bottom:.9rem;padding-bottom:.9rem;border-bottom:1px solid #f1f5f9}
+    .tmpl-modern .exp-item:last-child{border-bottom:none}
+    .tmpl-modern .item-title{font-weight:700;color:#0f172a;font-size:.88rem}
+    .tmpl-modern .item-sub{color:#0ea5e9;font-size:.8rem;font-weight:600}
+    .tmpl-modern .item-meta{font-size:.72rem;color:#94a3b8;margin:.1rem 0}
+    .tmpl-modern .item-desc{font-size:.8rem;color:#475569;margin-top:.2rem;white-space:pre-wrap}
+    .tmpl-modern .skill-tag{display:block;background:#f8fafc;border-left:3px solid #0ea5e9;padding:3px 8px;font-size:.78rem;font-weight:600;color:#0f172a;margin-bottom:4px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="form-panel">
+    <div class="logo">📄 Resume Builder</div>
+
+    <div class="sec-label" style="margin-bottom:.5rem">Template</div>
+    <div class="template-tabs">
+      <button class="tmpl-btn active" data-tmpl="classic">Classic</button>
+      <button class="tmpl-btn" data-tmpl="modern">Modern</button>
+    </div>
+
+    <div class="sec-label">Personal Info</div>
+    <label>Full Name</label><input id="rName" value="Alex Johnson">
+    <label>Job Title</label><input id="rTitle" value="Senior Software Engineer">
+    <div class="form-row">
+      <div><label>Email</label><input id="rEmail" value="alex@example.com"></div>
+      <div><label>Phone</label><input id="rPhone" value="+1 (555) 123-4567"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Location</label><input id="rLocation" value="San Francisco, CA"></div>
+      <div><label>LinkedIn / Website</label><input id="rWeb" value="linkedin.com/in/alexj"></div>
+    </div>
+    <label>Summary</label>
+    <textarea id="rSummary">Passionate software engineer with 7+ years building scalable web applications. Expert in React, Node.js, and cloud infrastructure. Led teams of 5–10 engineers to deliver products used by millions.</textarea>
+
+    <div class="sec-header">
+      <span class="sec-label">Experience</span>
+      <button class="add-btn" id="addExp">+ Add</button>
+    </div>
+    <div id="expList"></div>
+
+    <div class="sec-header">
+      <span class="sec-label">Education</span>
+      <button class="add-btn" id="addEdu">+ Add</button>
+    </div>
+    <div id="eduList"></div>
+
+    <div class="sec-label" style="margin-bottom:.5rem">Skills</div>
+    <textarea id="rSkills" rows="3">React, Node.js, TypeScript, Python, AWS, Docker, PostgreSQL, Redis, GraphQL, CI/CD, Agile, System Design</textarea>
+
+    <button class="print-btn" id="printBtn">🖨 Print / Save as PDF</button>
+  </div>
+
+  <div class="preview-panel">
+    <div class="resume tmpl-classic" id="resume"></div>
+  </div>
+</div>
+<script>
+  let template='classic';
+  let expItems=[
+    {title:'Senior Software Engineer',company:'TechCorp Inc.',loc:'San Francisco, CA',dates:'2021 – Present',desc:'• Led migration of monolith to microservices, reducing p99 latency by 60%\n• Managed a team of 6 engineers building real-time data pipelines\n• Implemented CI/CD pipelines cutting deployment time from hours to minutes'},
+    {title:'Software Engineer',company:'StartupXYZ',loc:'Remote',dates:'2018 – 2021',desc:'• Built React frontend from scratch, grew to 500k MAU\n• Designed RESTful APIs serving 10M+ requests/day\n• Integrated third-party payment systems (Stripe, PayPal)'}
+  ];
+  let eduItems=[
+    {degree:'B.S. Computer Science',school:'UC Berkeley',dates:'2014 – 2018',desc:'GPA: 3.8 · Dean\'s List · ACM Club President'}
+  ];
+
+  function renderExpList(){
+    document.getElementById('expList').innerHTML=expItems.map((e,i)=>`
+      <div class="block-item">
+        <button class="block-del" onclick="expItems.splice(${i},1);renderExpList();renderResume()">×</button>
+        <label>Job Title</label><input value="${e.title}" oninput="expItems[${i}].title=this.value;renderResume()">
+        <div class="form-row"><div><label>Company</label><input value="${e.company}" oninput="expItems[${i}].company=this.value;renderResume()"></div><div><label>Location</label><input value="${e.loc}" oninput="expItems[${i}].loc=this.value;renderResume()"></div></div>
+        <label>Dates</label><input value="${e.dates}" oninput="expItems[${i}].dates=this.value;renderResume()">
+        <label>Description</label><textarea oninput="expItems[${i}].desc=this.value;renderResume()">${e.desc}</textarea>
+      </div>`).join('');
+  }
+  function renderEduList(){
+    document.getElementById('eduList').innerHTML=eduItems.map((e,i)=>`
+      <div class="block-item">
+        <button class="block-del" onclick="eduItems.splice(${i},1);renderEduList();renderResume()">×</button>
+        <label>Degree</label><input value="${e.degree}" oninput="eduItems[${i}].degree=this.value;renderResume()">
+        <label>School</label><input value="${e.school}" oninput="eduItems[${i}].school=this.value;renderResume()">
+        <label>Dates</label><input value="${e.dates}" oninput="eduItems[${i}].dates=this.value;renderResume()">
+        <label>Details</label><textarea rows="2" oninput="eduItems[${i}].desc=this.value;renderResume()">${e.desc}</textarea>
+      </div>`).join('');
+  }
+
+  document.getElementById('addExp').addEventListener('click',()=>{expItems.push({title:'',company:'',loc:'',dates:'',desc:''});renderExpList();renderResume();});
+  document.getElementById('addEdu').addEventListener('click',()=>{eduItems.push({degree:'',school:'',dates:'',desc:''});renderEduList();renderResume();});
+
+  function v(id){return document.getElementById(id).value;}
+
+  function renderResume(){
+    const name=v('rName'),title=v('rTitle'),email=v('rEmail'),phone=v('rPhone'),loc=v('rLocation'),web=v('rWeb'),summary=v('rSummary');
+    const skillsRaw=v('rSkills');const skills=skillsRaw.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+    const exp=expItems.map(e=>`<div class="exp-item"><div class="item-title">${e.title}</div><div class="item-sub">${e.company}${e.loc?' · '+e.loc:''}</div><div class="item-meta">${e.dates}</div>${e.desc?`<div class="item-desc">${e.desc}</div>`:''}</div>`).join('');
+    const edu=eduItems.map(e=>`<div class="edu-item"><div class="item-title">${e.degree}</div><div class="item-sub">${e.school}</div><div class="item-meta">${e.dates}</div>${e.desc?`<div class="item-desc">${e.desc}</div>`:''}</div>`).join('');
+    const contact=[email,phone,loc,web].filter(Boolean).map(c=>`<span>${c}</span>`).join('');
+
+    const resume=document.getElementById('resume');
+    if(template==='classic'){
+      resume.className='resume tmpl-classic';
+      resume.innerHTML=`
+        <div class="res-name">${name}</div>
+        <div class="res-title">${title}</div>
+        <div class="res-contact">${contact}</div>
+        <div class="res-divider"></div>
+        ${summary?`<div class="sec-title">Summary</div><div class="res-summary">${summary}</div>`:''}
+        ${exp?`<div class="sec-title">Experience</div>${exp}`:''}
+        ${edu?`<div class="sec-title">Education</div>${edu}`:''}
+        ${skills.length?`<div class="sec-title">Skills</div><div class="skills-wrap">${skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>`:''}
+      `;
+    } else {
+      resume.className='resume tmpl-modern';
+      resume.innerHTML=`
+        <div class="res-header">
+          <div class="res-name">${name}</div>
+          <div class="res-title">${title}</div>
+          <div class="res-contact">${contact}</div>
+        </div>
+        <div class="res-body">
+          <div>
+            ${skills.length?`<div class="sec-title">Skills</div>${skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}`:''}
+            ${edu?`<div class="sec-title">Education</div>${edu}`:''}
+          </div>
+          <div>
+            ${summary?`<div class="sec-title">About</div><div class="res-summary">${summary}</div>`:''}
+            ${exp?`<div class="sec-title">Experience</div>${exp}`:''}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  document.querySelectorAll('.tmpl-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{template=btn.dataset.tmpl;document.querySelectorAll('.tmpl-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderResume();});
+  });
+
+  document.querySelectorAll('#rName,#rTitle,#rEmail,#rPhone,#rLocation,#rWeb,#rSummary,#rSkills').forEach(el=>el.addEventListener('input',renderResume));
+
+  document.getElementById('printBtn').addEventListener('click',()=>{
+    const w=window.open('','_blank');
+    w.document.write(`<html><head><style>
+      *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;padding:0;background:#fff}
+      ${document.querySelector('style').textContent}
+      .resume{box-shadow:none;margin:0;padding:2.5rem;width:100%;min-height:auto}
+    </style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head><body>${document.getElementById('resume').outerHTML}</body></html>`);
+    w.document.close();w.print();
+  });
+
+  renderExpList();renderEduList();renderResume();
+</script>
+</body>
+</html>
